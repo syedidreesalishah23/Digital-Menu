@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hotel Digital Menu</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f3f5f7;color:#172033}
+header{background:#101d35;color:white;padding:22px;text-align:center}
+header h1{margin:0}
+nav{display:flex;justify-content:center;gap:10px;padding:12px;flex-wrap:wrap;background:white}
+button{border:0;border-radius:8px;padding:12px 16px;background:#087e70;color:white;font-weight:bold;cursor:pointer}
+nav button{background:#172b49}
+main{max-width:950px;margin:20px auto;padding:12px}
+.panel{background:white;padding:18px;border-radius:12px;margin-bottom:16px}
+input{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:7px}
+.food{display:flex;justify-content:space-between;align-items:center;padding:13px;border-bottom:1px solid #ddd;gap:10px}
+.food button{white-space:nowrap}
+h2{color:#087e70}
+#admin{display:none}
+#orders{word-break:break-word}
+small{color:#68758a}
+</style>
+</head>
+<body>
+
+<header>
+<h1> HOTEL DIGITAL MENU</h1>
+<p>Scan • Order • Enjoy</p>
+</header>
+
+<nav>
+<button onclick="showPage('menu')">Food Menu</button>
+<button onclick="showPage('cart')">My Cart</button>
+<button onclick="showPage('admin')">Admin Panel</button>
+</nav>
+
+<main>
+<section id="menu" class="panel">
+<h2>Welcome to Our Hotel</h2>
+<p>Enter your table number</p>
+<input id="table" type="number" placeholder="Table Number">
+<div id="foods"></div>
+</section>
+
+<section id="cart" class="panel" style="display:none">
+<h2>Your Order</h2>
+<div id="cartItems"></div>
+<h3 id="total">Total: Rs. 0</h3>
+<button onclick="placeOrder()">Place Order</button>
+<button onclick="callWaiter()">Call Waiter 🔔</button>
+</section>
+
+<section id="admin" class="panel">
+<h2>Hotel Admin Panel</h2>
+<input id="password" type="password" placeholder="Admin Password">
+<button onclick="login()">Login</button>
+<div id="adminData" style="display:none">
+<h3>Received Orders</h3>
+<div id="orders"></div>
+<h3>Waiter Calls</h3>
+<div id="calls"></div>
+</div>
+</section>
+</main>
+
+<script>
+const menu=[
+{name:"Chicken Biryani",price:350},
+{name:"Chicken Karahi",price:1200},
+{name:"Beef Burger",price:450},
+{name:"Chicken Pizza",price:900},
+{name:"French Fries",price:250},
+{name:"Cold Drink",price:100},
+{name:"Tea",price:100},
+{name:"Chicken Tikka",price:400}
+];
+
+let cart=[];
+let orders=[];
+let calls=[];
+
+function showPage(page){
+["menu","cart","admin"].forEach(id=>{
+document.getElementById(id).style.display=id===page?"block":"none";
+});
+if(page==="cart")renderCart();
+}
+
+function renderMenu(){
+document.getElementById("foods").innerHTML=menu.map((f,i)=>`
+<div class="food">
+<div><b>${f.name}</b><br>Rs. ${f.price}</div>
+<button onclick="addItem(${i})">Add +</button>
+</div>`).join("");
+}
+
+function addItem(i){
+cart.push(menu[i]);
+alert(menu[i].name+" added to cart!");
+}
+
+function renderCart(){
+let total=cart.reduce((s,f)=>s+f.price,0);
+document.getElementById("cartItems").innerHTML=cart.map(f=>
+`<p>${f.name} - Rs. ${f.price}</p>`).join("");
+document.getElementById("total").innerText="Total: Rs. "+total;
+}
+
+function placeOrder(){
+let table=document.getElementById("table").value;
+if(!table){alert("Please enter table number");return}
+if(!cart.length){alert("Cart is empty");return}
+let order={id:Date.now(),table,items:cart.map(f=>f.name).join(", "),total:cart.reduce((s,f)=>s+f.price,0),status:"New"};
+orders.push(order);
+alert("Order submitted! Table "+table);
+cart=[];
+renderCart();
+}
+
+function callWaiter(){
+let table=document.getElementById("table").value;
+if(!table){alert("Enter table number first");return}
+calls.push("Waiter requested from Table "+table);
+alert("Waiter call sent!");
+}
+
+function login(){
+if(document.getElementById("password").value==="1234"){
+document.getElementById("adminData").style.display="block";
+renderAdmin();
+}else alert("Incorrect password");
+}
+
+function renderAdmin(){
+document.getElementById("orders").innerHTML=orders.length?orders.map(o=>
+`<div class="panel">Order #${o.id}<br>Table: ${o.table}<br>${o.items}<br>Total: Rs. ${o.total}<br>Status: ${o.status}</div>`).join(""):"No orders yet";
+document.getElementById("calls").innerHTML=calls.join("<br>")||"No waiter calls";
+}
+
+renderMenu();
+</script>
+</body>
+</html>
